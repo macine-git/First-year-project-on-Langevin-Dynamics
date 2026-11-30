@@ -3,7 +3,7 @@
 Étude numérique de trois méthodes d'échantillonnage fondées sur la dynamique de Langevin : **Langevin suramorti (Euler–Maruyama)**, **Langevin cinétique (Euler–Maruyama)** et le **schéma de splitting BAOAB**. Elles servent à échantillonner des lois de la forme
 $\mu(dx) \propto e^{-U(x)/k_BT}\,dx$, comme en statistique bayésienne ou en dynamique moléculaire.
 
-Projet de recherche de première année à l'**École des Ponts ParisTech**, encadré par Paul Invernizzi ([CERMICS](https://cermics-lab.enpc.fr/)).
+Projet de recherche de première année à l'**École des Ponts **, encadré par Paul Invernizzi ([CERMICS](https://cermics-lab.enpc.fr/)).
 📄 [Rapport complet](report/rapport_langevin.pdf)
 
 <p align="center">
