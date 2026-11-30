@@ -1,93 +1,93 @@
-# Langevin Dynamics for Sampling Gibbs Measures
+# Dynamique de Langevin pour l'échantillonnage de mesures de Gibbs
 
-Numerical study of three Langevin-based samplers (**overdamped Euler–Maruyama**, **kinetic (underdamped) Euler–Maruyama** and the **BAOAB splitting scheme**) used to sample probability measures of the form
-$\mu(dx) \propto e^{-U(x)/k_BT}\,dx$, as in Bayesian statistics and molecular dynamics.
+Étude numérique de trois méthodes d'échantillonnage fondées sur la dynamique de Langevin : **Langevin suramorti (Euler–Maruyama)**, **Langevin cinétique (Euler–Maruyama)** et le **schéma de splitting BAOAB**. Elles servent à échantillonner des lois de la forme
+$\mu(dx) \propto e^{-U(x)/k_BT}\,dx$, comme en statistique bayésienne ou en dynamique moléculaire.
 
-First-year research project at **École des Ponts ParisTech**, supervised by Paul Invernizzi ([CERMICS](https://cermics-lab.enpc.fr/)).
-📄 [Full report (French)](report/rapport_langevin.pdf)
+Projet de recherche de première année à l'**École des Ponts ParisTech**, encadré par Paul Invernizzi ([CERMICS](https://cermics-lab.enpc.fr/)).
+📄 [Rapport complet](report/rapport_langevin.pdf)
 
 <p align="center">
-  <img src="figures/tv_vs_particles_loglog.png" width="520" alt="TV plateau vs number of particles, log-log">
+  <img src="figures/tv_vs_particles_loglog.png" width="520" alt="Palier de la distance TV en fonction du nombre de particules, échelle log-log">
 </p>
 
-## Questions studied
+## Questions étudiées
 
-1. **Convergence in law (1D Gaussian target).** How fast does the law of $X_t$ approach $\mathcal N(0,1)$, and what limits the precision we can actually measure?
-2. **Multidimensional double-well potential.** Do the samplers recover $\mathbb E_\mu[V]$ for $V(q)=\sum_i \left(\tfrac{q_i^4}{4}-\tfrac{q_i^2}{2}\right)$, a standard metastable benchmark, and how do overdamped and underdamped dynamics differ?
-3. **Ergodic averages.** How fast does the time average $\frac1t\int_0^t X_s\,ds$ converge to the spatial mean, and how can that be measured when the limit law is a Dirac mass?
+1. **Convergence en loi (cible gaussienne 1D).** À quelle vitesse la loi de $X_t$ s'approche-t-elle de $\mathcal N(0,1)$, et qu'est-ce qui limite la précision que l'on peut réellement mesurer ?
+2. **Potentiel double-puits multidimensionnel.** Les méthodes retrouvent-elles $\mathbb E_\mu[V]$ pour $V(q)=\sum_i \left(\tfrac{q_i^4}{4}-\tfrac{q_i^2}{2}\right)$, un cas test métastable classique, et en quoi les dynamiques suramortie et cinétique diffèrent-elles ?
+3. **Moyennes ergodiques.** À quelle vitesse la moyenne temporelle $\frac1t\int_0^t X_s\,ds$ converge-t-elle vers la moyenne spatiale, et comment le mesurer quand la loi limite est une masse de Dirac ?
 
-## Key results
+## Principaux résultats
 
-### 1. Convergence in law: the error we measure is Monte Carlo noise
-All three schemes reach $\mathcal N(0,1)$ within a few time units, after which the total variation distance between the histogram of $X_T$ and the target **stops decreasing**:
+### 1. Convergence en loi : l'erreur mesurée est du bruit Monte Carlo
+Les trois schémas atteignent $\mathcal N(0,1)$ en quelques unités de temps. Ensuite, la distance en variation totale entre l'histogramme de $X_T$ et la cible **ne diminue plus** :
 
-<p align="center"><img src="figures/tv_vs_time.png" width="620" alt="TV distance vs time"></p>
+<p align="center"><img src="figures/tv_vs_time.png" width="620" alt="Distance TV en fonction du temps"></p>
 
-That plateau does not come from the dynamics. It is the statistical error of estimating a density from $N$ samples, and it scales as $N^{-1/2}$. A log-log fit over $N = 10^2 \dots 10^5$ particles (figure above) gives:
+Ce palier ne vient pas de la dynamique. C'est l'erreur statistique due à l'estimation d'une densité à partir de $N$ échantillons, et il décroît en $N^{-1/2}$. Une régression log-log sur $N = 10^2 \dots 10^5$ particules (figure du haut) donne :
 
-| Scheme | Slope | $R^2$ |
+| Schéma | Pente | $R^2$ |
 |---|---|---|
-| Overdamped | −0.493 | 0.9997 |
-| Kinetic | −0.491 | 0.9988 |
-| BAOAB | −0.491 | 0.9996 |
+| Suramorti | −0,493 | 0,9997 |
+| Cinétique | −0,491 | 0,9988 |
+| BAOAB | −0,491 | 0,9996 |
 
-*Consequence:* with $dt = 0.01$, the $O(dt)$ discretization bias is hidden below this floor (≈0.03 for $N=10^4$), so this metric cannot tell the three schemes apart.
+*Conséquence :* avec $dt = 0{,}01$, le biais de discrétisation en $O(dt)$ reste sous ce plancher (≈ 0,03 pour $N=10^4$). Cette métrique ne permet donc pas de départager les trois schémas.
 
-### 2. Double well and 3. ergodic averages (from the report, code coming soon)
-| Experiment | Result |
+### 2. Double-puits et 3. moyennes ergodiques (résultats du rapport, code à venir)
+| Expérience | Résultat |
 |---|---|
-| Reference value of $\mathbb E_\mu[V]$ | Numerical quadrature: **−0.104**. MCMC cross-check with `emcee` (50 walkers, 10,000 steps): **−0.091**. |
-| Energy error of the cumulative average | BAOAB has a smaller initial transient (≈0.7 vs ≈1.0 for Euler–Maruyama) and a stationary error of about $10^{-2}$. |
-| Ergodic average, 1D | Converges a.s. to 0 with $O(1/\sqrt t)$ fluctuations. Because the exact TV distance to $\delta_0$ is always 1, we used a *discretized* version $\mathbb P(\lvert\bar X_t\rvert>\epsilon)$ ($\epsilon=0.15$). It drops from ≈0.8 to ≈0 by $T\approx1000$ for all three schemes. |
+| Valeur de référence de $\mathbb E_\mu[V]$ | Quadrature numérique : **−0,104**. Vérification par MCMC avec `emcee` (50 walkers, 10 000 pas) : **−0,091**. |
+| Erreur sur l'énergie de la moyenne cumulée | BAOAB a un pic initial plus faible (≈ 0,7 contre ≈ 1,0 pour Euler–Maruyama) et une erreur stationnaire de l'ordre de $10^{-2}$. |
+| Moyenne ergodique, 1D | Convergence presque sûre vers 0 avec des fluctuations en $O(1/\sqrt t)$. Comme la distance TV exacte à $\delta_0$ vaut toujours 1, on utilise une version *discrétisée* $\mathbb P(\lvert\bar X_t\rvert>\epsilon)$ ($\epsilon=0{,}15$). Elle passe de ≈ 0,8 à ≈ 0 vers $T\approx1000$ pour les trois schémas. |
 
-## Schemes implemented
+## Schémas implémentés
 
-| Scheme | Update |
+| Schéma | Mise à jour |
 |---|---|
-| Overdamped (Euler–Maruyama) | $X_{n+1} = X_n - \nabla U(X_n)\,\Delta t + \sqrt{2k_BT\,\Delta t}\,\xi_n$ |
-| Kinetic (Euler–Maruyama) | $X_{n+1} = X_n + V_n\Delta t,\quad V_{n+1} = V_n - (\nabla U(X_n) + \gamma V_n)\Delta t + \sqrt{2\gamma k_BT\,\Delta t}\,\xi_n$ |
-| BAOAB (Leimkuhler & Matthews, 2013) | half kick **B**, half drift **A**, exact Ornstein–Uhlenbeck step **O**, half drift **A**, half kick **B** |
+| Suramorti (Euler–Maruyama) | $X_{n+1} = X_n - \nabla U(X_n)\,\Delta t + \sqrt{2k_BT\,\Delta t}\,\xi_n$ |
+| Cinétique (Euler–Maruyama) | $X_{n+1} = X_n + V_n\Delta t,\quad V_{n+1} = V_n - (\nabla U(X_n) + \gamma V_n)\Delta t + \sqrt{2\gamma k_BT\,\Delta t}\,\xi_n$ |
+| BAOAB (Leimkuhler & Matthews, 2013) | demi-impulsion **B**, demi-pas de position **A**, pas exact d'Ornstein–Uhlenbeck **O**, demi-pas **A**, demi-impulsion **B** |
 
-All schemes are vectorized over particles: only one vector of size $N$ is kept in memory, and positions are recorded at the requested times.
+Tous les schémas sont vectorisés sur les particules : un seul vecteur de taille $N$ est gardé en mémoire, et les positions sont enregistrées aux instants demandés.
 
-<p align="center"><img src="figures/trajectories.png" width="900" alt="One trajectory per scheme"></p>
+<p align="center"><img src="figures/trajectories.png" width="900" alt="Une trajectoire par schéma"></p>
 
-## Repository structure
+## Organisation du dépôt
 
 ```
 langevin-bayesian-sampling/
 ├── langevin/
-│   ├── schemes.py          # overdamped, kinetic, BAOAB integrators
-│   ├── potentials.py       # potentials and gradients
-│   └── metrics.py          # histogram-based TV distance
+│   ├── schemes.py          # intégrateurs suramorti, cinétique, BAOAB
+│   ├── potentials.py       # potentiels et gradients
+│   └── metrics.py          # distance TV à partir d'un histogramme
 ├── experiments/
-│   └── gaussian_1d.py      # Part 1: all figures above
+│   └── gaussian_1d.py      # Partie 1 : toutes les figures ci-dessus
 ├── notebooks/
-│   └── part1_exploration.ipynb   # original exploratory notebook
+│   └── part1_exploration.ipynb   # notebook exploratoire d'origine
 ├── figures/
 ├── report/rapport_langevin.pdf
 └── requirements.txt
 ```
 
-## Reproducing the results
+## Reproduire les résultats
 
 ```bash
 pip install -r requirements.txt
-python experiments/gaussian_1d.py           # ~1 min, writes figures/
-python experiments/gaussian_1d.py --quick   # ~5 s sanity check
+python experiments/gaussian_1d.py           # ~1 min, écrit les figures dans figures/
+python experiments/gaussian_1d.py --quick   # ~5 s, vérification rapide
 ```
 
-## Limitations and next steps
-- **Separate discretization bias from Monte Carlo noise.** Sweep $\Delta t$ and compare the empirical stationary variance with its closed form (for example $2/(2-\Delta t)$ for overdamped Euler–Maruyama on $U=x^2/2$).
-- Compare schemes at equal computational cost and measure autocorrelation times / effective sample size.
-- Study the effect of the friction $\gamma$ and use other distances (Wasserstein).
+## Limites et pistes
+- **Séparer le biais de discrétisation du bruit Monte Carlo.** Faire varier $\Delta t$ et comparer la variance stationnaire empirique à sa valeur exacte (par exemple $2/(2-\Delta t)$ pour Euler–Maruyama suramorti avec $U=x^2/2$).
+- Comparer les schémas à coût de calcul égal et mesurer les temps d'autocorrélation / la taille effective d'échantillon.
+- Étudier l'effet du coefficient de friction $\gamma$ et utiliser d'autres distances (Wasserstein).
 
-## Authors
-Macine Aksoum, Baptiste Guyot, Ayoub Iharchine, Mouad Lakhal. Supervised by Paul Invernizzi (CERMICS, École des Ponts).
+## Auteurs
+Macine Aksoum, Baptiste Guyot, Ayoub Iharchine, Mouad Lakhal. Encadrement : Paul Invernizzi (CERMICS, École des Ponts).
 
-<!-- TODO: one line on your own contribution, e.g. "My part: ..." -->
+<!-- TODO : une ligne sur ta contribution, par ex. « Ma partie : ... » -->
 
-## References
+## Références
 1. B. Leimkuhler, C. Matthews. *Rational construction of stochastic numerical methods for molecular sampling.* AMRX, 2013.
 2. T. Lelièvre, M. Rousset, G. Stoltz. *Free Energy Computations: A Mathematical Perspective.* Imperial College Press, 2010.
 3. G. A. Pavliotis. *Stochastic Processes and Applications.* Springer, 2014.

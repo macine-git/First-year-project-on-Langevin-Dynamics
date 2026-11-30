@@ -24,7 +24,7 @@ sys.path.insert(0, str(ROOT))
 from langevin import SCHEMES, grad_harmonic, trajectory, tv_to_normal  # noqa: E402
 
 FIG = ROOT / "figures"
-COLORS = {"Overdamped": "tab:blue", "Kinetic": "tab:red", "BAOAB": "tab:green"}
+COLORS = {"Suramorti": "tab:blue", "Cinétique": "tab:red", "BAOAB": "tab:green"}
 
 
 def plot_trajectories(T, dt, kT, gamma, seed):
@@ -33,7 +33,7 @@ def plot_trajectories(T, dt, kT, gamma, seed):
         t, x = trajectory(scheme, grad_harmonic, T, dt, kT=kT, gamma=gamma,
                           rng=np.random.default_rng(seed + k))
         ax.plot(t, x, lw=0.8, color=COLORS[name])
-        ax.set(title=name, xlabel="t")
+        ax.set(title=name, xlabel="temps")
         ax.grid(alpha=0.3)
     axes[0].set_ylabel("$X_t$")
     fig.tight_layout()
@@ -53,7 +53,7 @@ def plot_histograms(T, n_traj, dt, kT, gamma, seed):
                 label=r"$\mathcal{N}(0,1)$")
         ax.set(title=name, xlabel="x")
         ax.legend()
-    fig.suptitle(f"Law of $X_T$ over {n_traj:,} trajectories")
+    fig.suptitle(f"Loi de $X_T$ sur {n_traj:,} trajectoires".replace(",", " "))
     fig.tight_layout()
     fig.savefig(FIG / "stationary_histograms.png", dpi=150)
     plt.close(fig)
@@ -67,8 +67,8 @@ def plot_tv_vs_time(T, n_traj, dt, kT, gamma, seed):
                        rng=np.random.default_rng(seed + k))
         ax.plot(times, [tv_to_normal(snaps[t]) for t in times], lw=1.5,
                 color=COLORS[name], label=name)
-    ax.set(xlabel="T", ylabel=r"TV$(\mathcal{L}(X_T), \mathcal{N}(0,1))$",
-           title=f"Convergence in law ({n_traj:,} trajectories, dt={dt})")
+    ax.set(xlabel="temps T", ylabel=r"TV$(\mathcal{L}(X_T), \mathcal{N}(0,1))$",
+           title=f"Convergence en loi ({n_traj:,} trajectoires, dt={dt})".replace(",", " "))
     ax.set_ylim(bottom=0)
     ax.grid(alpha=0.3)
     ax.legend()
@@ -86,7 +86,7 @@ def tv_plateau(scheme, n_traj, dt, kT, gamma, rng, t_burn=20.0, t_end=40.0):
 
 def plot_plateau_vs_particles(n_list, dt, kT, gamma, seed):
     fig, ax = plt.subplots(figsize=(7, 5))
-    print(f"{'scheme':<11} {'slope':>7} {'R2':>7}")
+    print(f"{'schéma':<11} {'pente':>7} {'R2':>7}")
     for k, (name, scheme) in enumerate(SCHEMES.items()):
         rng = np.random.default_rng(seed + 10 * k)
         plateaus = np.array([tv_plateau(scheme, n, dt, kT, gamma, rng) for n in n_list])
@@ -95,9 +95,9 @@ def plot_plateau_vs_particles(n_list, dt, kT, gamma, seed):
         ax.scatter(n_list, plateaus, color=COLORS[name], s=30, zorder=3)
         ax.plot(n_list, 10**fit.intercept * np.asarray(n_list, float)**fit.slope,
                 color=COLORS[name], lw=1.2,
-                label=f"{name}: slope {fit.slope:.3f}, $R^2$={fit.rvalue**2:.3f}")
-    ax.set(xscale="log", yscale="log", xlabel="number of particles N",
-           ylabel="TV plateau", title=r"Monte Carlo floor of the TV estimator ($\propto N^{-1/2}$)")
+                label=f"{name} : pente {fit.slope:.3f}, $R^2$={fit.rvalue**2:.3f}")
+    ax.set(xscale="log", yscale="log", xlabel="nombre de particules N",
+           ylabel="palier de la distance TV", title=r"Plancher Monte Carlo de l'estimateur TV ($\propto N^{-1/2}$)")
     ax.grid(which="both", alpha=0.3)
     ax.legend()
     fig.tight_layout()
@@ -120,7 +120,7 @@ def main():
     plot_histograms(100, n_traj, dt, kT, gamma, a.seed)
     plot_tv_vs_time(30 if a.quick else 100, n_traj, dt, kT, gamma, a.seed)
     plot_plateau_vs_particles(n_list, dt, kT, gamma, a.seed)
-    print(f"Figures written to {FIG}")
+    print(f"Figures écrites dans {FIG}")
 
 
 if __name__ == "__main__":

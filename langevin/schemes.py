@@ -83,4 +83,4 @@ def trajectory(scheme, grad_U, T, dt, **kwargs):
     return times, np.array([snaps[t][0] for t in times])
 
 
-SCHEMES = {"Overdamped": overdamped, "Kinetic": kinetic, "BAOAB": baoab}
+SCHEMES = {"Suramorti": overdamped, "Cinétique": kinetic, "BAOAB": baoab}
